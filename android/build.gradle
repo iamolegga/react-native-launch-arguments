@@ -110,12 +110,16 @@ afterEvaluate { project ->
         include '**/*.java'
     }
 
-    android.libraryVariants.all { variant ->
-        def name = variant.name.capitalize()
-        def javaCompileTask = variant.javaCompileProvider.get()
+    // The legacy variant API (libraryVariants) is not available with the new
+    // DSL that Android Gradle Plugin 9 enables by default (android.newDsl=true).
+    if (android.hasProperty('libraryVariants')) {
+        android.libraryVariants.all { variant ->
+            def name = variant.name.capitalize()
+            def javaCompileTask = variant.javaCompileProvider.get()
 
-        task "jar${name}"(type: Jar, dependsOn: javaCompileTask) {
-            from javaCompileTask.destinationDirectory
+            task "jar${name}"(type: Jar, dependsOn: javaCompileTask) {
+                from javaCompileTask.destinationDirectory
+            }
         }
     }
 
